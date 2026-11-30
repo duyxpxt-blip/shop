@@ -1,0 +1,56 @@
+[
+  {
+    "caseId": "DD-L01",
+    "description": "Đăng nhập thành công với tài khoản khách hàng",
+    "email": "khachhang@noir.vn",
+    "password": "123456",
+    "expectedStatus": 200,
+    "expectedSuccess": true,
+    "expectedMessageContains": "Đăng nhập thành công"
+  },
+  {
+    "caseId": "DD-L02",
+    "description": "Sai mật khẩu",
+    "email": "khachhang@noir.vn",
+    "password": "WrongPass!",
+    "expectedStatus": 400,
+    "expectedSuccess": false,
+    "expectedMessageContains": "Mật khẩu không chính xác"
+  },
+  {
+    "caseId": "DD-L03",
+    "description": "Email không tồn tại",
+    "email": "ghost_user_999@noir.vn",
+    "password": "abc123",
+    "expectedStatus": 404,
+    "expectedSuccess": false,
+    "expectedMessageContains": "không tồn tại"
+  },
+  {
+    "caseId": "DD-L04",
+    "description": "Thiếu email",
+    "email": "",
+    "password": "123456",
+    "expectedStatus": 400,
+    "expectedSuccess": false,
+    "expectedMessageContains": "Vui lòng nhập đầy đủ"
+  },
+  {
+    "caseId": "DD-L05",
+    "description": "Thiếu mật khẩu",
+    "email": "khachhang@noir.vn",
+    "password": "",
+    "expectedStatus": 400,
+    "expectedSuccess": false,
+    "expectedMessageContains": "Vui lòng nhập đầy đủ"
+  },
+  {
+    "caseId": "DD-L06",
+    "description": "Rỗng cả email và mật khẩu",
+    "email": "",
+    "password": "",
+    "expectedStatus": 400,
+    "expectedSuccess": false,
+    "expectedMessageContains": "Vui lòng nhập đầy đủ"
+  }
+]

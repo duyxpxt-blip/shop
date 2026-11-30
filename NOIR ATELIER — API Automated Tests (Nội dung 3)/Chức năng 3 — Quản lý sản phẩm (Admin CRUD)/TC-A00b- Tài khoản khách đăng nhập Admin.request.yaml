@@ -1,0 +1,27 @@
+$kind: http-request
+name: "TC-A00b: Tài khoản khách hàng đăng nhập Admin bị chặn (403)"
+url: "{{baseUrl}}/api/admin/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{customer_email}}",
+      "password": "{{customer_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 403 Forbidden', function () {
+          pm.response.to.have.status(403);
+      });
+      pm.test('Báo lỗi NOT_ADMIN và không cấp token', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(false);
+          pm.expect(data.code).to.eql('NOT_ADMIN');
+          pm.expect(data.token).to.be.undefined;
+      });
+    language: text/javascript
+order: 1500

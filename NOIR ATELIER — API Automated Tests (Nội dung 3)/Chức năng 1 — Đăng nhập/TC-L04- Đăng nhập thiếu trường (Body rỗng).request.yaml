@@ -1,0 +1,24 @@
+$kind: http-request
+name: "TC-L04: Đăng nhập thiếu trường (Body rỗng)"
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400 Bad Request', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Báo lỗi thiếu email và mật khẩu', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.success).to.eql(false);
+          pm.expect(jsonData.token).to.be.undefined;
+          pm.expect(jsonData.message).to.be.a('string').and.include('Vui lòng nhập đầy đủ');
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,17 @@
+export const PRESET_SAMPLE_IMAGES = [
+  { label: 'Áo Blazer Đen May Đo', url: '/images/blazer_noir_luxury.webp' },
+  { label: 'Áo Phông Pima Đen Noir', url: '/images/products/sp-01/sp-01-ao-phong-pima-cotton-den-noir-1.webp' },
+  { label: 'Áo Phông Trắng Sữa Basic', url: '/images/products/sp-01/sp-01-ao-phong-pima-cotton-trang-sua-1.webp' },
+  { label: 'Áo Polo Mercerized Đen', url: '/images/products/sp-03/sp-03-ao-polo-mercerized-c-den-tuyen-1.webp' },
+  { label: 'Áo Polo Nâu Cà Phê', url: '/images/products/sp-03/sp-03-ao-polo-mercerized-c-nau-ca-phe-1.webp' },
+  { label: 'Áo Sơ Mi Cuban Linen Be', url: '/images/products/sp-05/sp-05-ao-so-mi-co-cuban-li-be-tu-nhien-1.webp' },
+  { label: 'Áo Sơ Mi Oxford Trắng', url: '/images/products/sp-08/sp-08-ao-so-mi-oxford-det-trang-so-mi-chuan-1.webp' },
+  { label: 'Áo Sơ Mi Oxford Xanh Dương', url: '/images/products/sp-08/sp-08-ao-so-mi-oxford-det-xanh-duong-nhat-sky-1.webp' },
+  { label: 'Quần Tây May Đo Gurkha Đen', url: '/images/products/sp-09/sp-09-quan-tay-may-do-cap-den-tuxedo-1.webp' },
+  { label: 'Quần Khaki Chino Cát', url: '/images/products/sp-12/sp-12-quan-khaki-chino-dan-xanh-olive-rung-1.webp' },
+  { label: 'Quần Short Khaki Tailored', url: '/images/products/sp-10/sp-10-quan-short-khaki-det-be-khaki-sang-1.webp' },
+  { label: 'Quần Jeans Selvedge Raw Indigo', url: '/images/products/sp-11/sp-11-quan-jeans-selvedge-xanh-cham-dam-raw-in-1.webp' },
+  { label: 'Giày Da Loafer Penny Đen', url: '/images/products/sp-16/sp-16-giay-da-loafer-penny-den-bong-nhe-1.webp' },
+  { label: 'Thắt Lưng Da Thật Đen Nhám', url: '/images/products/sp-18/sp-18-that-lung-da-that-ma-den-nham-1.webp' },
+  { label: 'Túi Xách Da Bò Nappa Tote', url: '/images/products/sp-14/sp-14-tui-xach-da-bo-nappa-den-obsidian-1.webp' },
+];

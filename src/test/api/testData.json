@@ -1,0 +1,220 @@
+{
+  "login": {
+    "validCredentials": {
+      "input": {
+        "email": "khachhang@noir.vn",
+        "password": "123456"
+      },
+      "expectedStatus": 200,
+      "expectedSuccess": true,
+      "expectedMessageContains": "Đăng nhập thành công",
+      "expectedRole": "customer"
+    },
+    "adminCredentials": {
+      "email": "admin@noir.vn",
+      "password": "123456"
+    },
+    "wrongPassword": {
+      "input": {
+        "email": "khachhang@noir.vn",
+        "password": "SaiMatKhau999!!"
+      },
+      "expectedStatus": 400,
+      "expectedSuccess": false,
+      "expectedMessageContains": "Mật khẩu không chính xác"
+    },
+    "nonExistentEmail": {
+      "input": {
+        "email": "email_khong_ton_tai_xyz_999@noir.vn",
+        "password": "Password123"
+      },
+      "expectedStatus": 404,
+      "expectedSuccess": false,
+      "expectedMessageContains": "không tồn tại"
+    },
+    "emptyBody": {
+      "input": {},
+      "expectedStatus": 400,
+      "expectedSuccess": false,
+      "expectedMessageContains": "Vui lòng nhập đầy đủ"
+    },
+    "datadriven": [
+      {
+        "id": "DD-L01",
+        "description": "Đăng nhập thành công với tài khoản khách hàng",
+        "input": { "email": "khachhang@noir.vn", "password": "123456" },
+        "expectedStatus": 200,
+        "expectedSuccess": true,
+        "expectedMessageContains": "Đăng nhập thành công"
+      },
+      {
+        "id": "DD-L02",
+        "description": "Sai mật khẩu",
+        "input": { "email": "khachhang@noir.vn", "password": "WrongPass!" },
+        "expectedStatus": 400,
+        "expectedSuccess": false,
+        "expectedMessageContains": "Mật khẩu không chính xác"
+      },
+      {
+        "id": "DD-L03",
+        "description": "Email không tồn tại",
+        "input": { "email": "ghost_user_999@noir.vn", "password": "abc123" },
+        "expectedStatus": 404,
+        "expectedSuccess": false,
+        "expectedMessageContains": "không tồn tại"
+      },
+      {
+        "id": "DD-L04",
+        "description": "Thiếu email",
+        "input": { "password": "123456" },
+        "expectedStatus": 400,
+        "expectedSuccess": false,
+        "expectedMessageContains": "Vui lòng nhập đầy đủ"
+      },
+      {
+        "id": "DD-L05",
+        "description": "Thiếu mật khẩu",
+        "input": { "email": "khachhang@noir.vn" },
+        "expectedStatus": 400,
+        "expectedSuccess": false,
+        "expectedMessageContains": "Vui lòng nhập đầy đủ"
+      },
+      {
+        "id": "DD-L06",
+        "description": "Body rỗng hoàn toàn",
+        "input": {},
+        "expectedStatus": 400,
+        "expectedSuccess": false,
+        "expectedMessageContains": "Vui lòng nhập đầy đủ"
+      }
+    ]
+  },
+  "adminLogin": {
+    "valid": {
+      "input": { "email": "admin@noir.vn", "password": "123456" },
+      "expectedStatus": 200,
+      "expectedSuccess": true,
+      "expectedMessageContains": "Đăng nhập quản trị thành công",
+      "expectedRole": "admin"
+    },
+    "customerAccount": {
+      "input": { "email": "khachhang@noir.vn", "password": "123456" },
+      "expectedStatus": 403,
+      "expectedSuccess": false,
+      "expectedCode": "NOT_ADMIN",
+      "expectedMessageContains": "Tài khoản khách không được truy cập"
+    },
+    "wrongPassword": {
+      "input": { "email": "admin@noir.vn", "password": "SaiMatKhauAdmin!!" },
+      "expectedStatus": 400,
+      "expectedSuccess": false,
+      "expectedMessageContains": "Mật khẩu không chính xác"
+    }
+  },
+  "products": {
+    "validProductId": "sp-01",
+    "invalidProduct": {
+      "id": "sp-khong-ton-tai-xyz-999",
+      "expectedStatus": 404,
+      "expectedMessageContains": "Không tìm thấy sản phẩm"
+    },
+    "expectedFields": ["id", "name", "category", "price", "description"],
+    "datadriven": [
+      {
+        "id": "DD-P01",
+        "description": "Lấy sản phẩm sp-01 hợp lệ",
+        "productId": "sp-01",
+        "expectedStatus": 200,
+        "expectedSuccess": true
+      },
+      {
+        "id": "DD-P02",
+        "description": "Lấy sản phẩm sp-02 hợp lệ",
+        "productId": "sp-02",
+        "expectedStatus": 200,
+        "expectedSuccess": true
+      },
+      {
+        "id": "DD-P03",
+        "description": "Lấy sản phẩm sp-08 hợp lệ",
+        "productId": "sp-08",
+        "expectedStatus": 200,
+        "expectedSuccess": true
+      },
+      {
+        "id": "DD-P04",
+        "description": "Tra cứu ID sản phẩm không tồn tại",
+        "productId": "sp-khong-ton-tai-dd-999",
+        "expectedStatus": 404,
+        "expectedSuccess": false,
+        "expectedMessageContains": "Không tìm thấy sản phẩm"
+      }
+    ]
+  },
+  "adminProducts": {
+    "validProduct": {
+      "name": "Áo Test Automation",
+      "price": 350000,
+      "category": "ao-xuan-he",
+      "description": "Sản phẩm tạo bởi kiểm thử tự động"
+    },
+    "invalidPayloads": [
+      {
+        "id": "TC-A02",
+        "description": "Thêm sản phẩm thiếu tên → 400, \"Thiếu tên hoặc giá sản phẩm\"",
+        "body": { "price": 350000 },
+        "expectedStatus": 400,
+        "expectedMessageContains": "Thiếu tên hoặc giá sản phẩm"
+      },
+      {
+        "id": "TC-A02b",
+        "description": "Thêm sản phẩm thiếu giá → 400, \"Thiếu tên hoặc giá sản phẩm\"",
+        "body": { "name": "Áo thiếu giá" },
+        "expectedStatus": 400,
+        "expectedMessageContains": "Thiếu tên hoặc giá sản phẩm"
+      },
+      {
+        "id": "TC-A02c",
+        "description": "Thêm sản phẩm body rỗng → 400, \"Thiếu tên hoặc giá sản phẩm\"",
+        "body": {},
+        "expectedStatus": 400,
+        "expectedMessageContains": "Thiếu tên hoặc giá sản phẩm"
+      }
+    ],
+    "authErrors": {
+      "missingToken": {
+        "expectedStatus": 401,
+        "expectedMessageContains": "Chưa đăng nhập"
+      },
+      "wrongAudience": {
+        "expectedStatus": 401,
+        "expectedMessageContains": "Token không hợp lệ hoặc không đúng cổng"
+      }
+    },
+    "nonExistentId": "sp-khong-ton-tai-delete-test-999",
+    "notFoundResponse": {
+      "expectedStatus": 404,
+      "expectedMessageContains": "Không tìm thấy sản phẩm"
+    },
+    "updateData": {
+      "name": "Áo Test Đã Cập Nhật",
+      "price": 499000
+    }
+  },
+  "businessFlow": {
+    "createProduct": {
+      "name": "Áo Chain Test Flow",
+      "price": 599000,
+      "category": "ao-xuan-he",
+      "description": "Sản phẩm tạo bởi kiểm thử chuỗi nghiệp vụ"
+    },
+    "updateProduct": {
+      "name": "Áo Chain Test Flow (Cập nhật)",
+      "price": 699000
+    },
+    "deletedCheck": {
+      "expectedStatus": 404,
+      "expectedMessageContains": "Không tìm thấy sản phẩm"
+    }
+  }
+}

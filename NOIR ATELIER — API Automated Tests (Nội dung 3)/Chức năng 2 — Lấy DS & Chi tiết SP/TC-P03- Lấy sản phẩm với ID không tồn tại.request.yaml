@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC-P03: Lấy chi tiết sản phẩm với ID không tồn tại"
+url: "{{baseUrl}}/api/products/sp-khong-ton-tai-xyz-999"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 404 Not Found', function () {
+          pm.response.to.have.status(404);
+      });
+      pm.test('Báo không tìm thấy sản phẩm', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.success).to.eql(false);
+          pm.expect(jsonData.product).to.be.undefined;
+          pm.expect(jsonData.message).to.be.a('string').and.include('Không tìm thấy sản phẩm');
+      });
+    language: text/javascript
+order: 3000

@@ -1,0 +1,27 @@
+$kind: http-request
+name: "TC-A04b: Thêm sản phẩm bằng Token sai chữ ký / giả mạo (401)"
+url: "{{baseUrl}}/api/admin/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImZha2UifQ.invalid_signature
+body:
+  type: text
+  content: |-
+    {
+      "name": "Token Giả Mạo",
+      "price": 100000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 401 Unauthorized', function () {
+          pm.response.to.have.status(401);
+      });
+      pm.test('Từ chối token không hợp lệ', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(false);
+          pm.expect(data.message).to.include('Token không hợp lệ');
+      });
+    language: text/javascript
+order: 5500

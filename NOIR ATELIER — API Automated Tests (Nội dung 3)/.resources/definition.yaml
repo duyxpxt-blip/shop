@@ -1,0 +1,2 @@
+$kind: collection
+description: "Bộ kịch bản kiểm thử tự động API cho 3 chức năng: Đăng nhập, Lấy danh sách/Chi tiết SP, và Admin CRUD SP"

@@ -1,0 +1,48 @@
+$kind: http-request
+name: "TC-A04: Thêm sản phẩm bằng Token khách hàng (401)"
+url: "{{baseUrl}}/api/admin/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customer_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Token Customer",
+      "price": 100000
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (!pm.environment.get('customer_token')) {
+          pm.sendRequest({
+              url: pm.environment.get('baseUrl') + '/api/auth/login',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                      email: pm.environment.get('customer_email'),
+                      password: pm.environment.get('customer_password')
+                  })
+              }
+          }, function (err, res) {
+              if (!err && res.code === 200) {
+                  pm.environment.set('customer_token', res.json().token);
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 401 Unauthorized', function () {
+          pm.response.to.have.status(401);
+      });
+      pm.test('Từ chối token khách hàng (sai audience)', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(false);
+          pm.expect(data.message).to.include('Token không hợp lệ');
+      });
+    language: text/javascript
+order: 5000

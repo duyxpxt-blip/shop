@@ -1,0 +1,28 @@
+$kind: http-request
+name: "TC-L07: Đăng nhập với email chữ hoa và khoảng trắng hai đầu (Chuẩn hóa)"
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "  KHACHHANG@NOIR.VN  ",
+      "password": "{{customer_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200 OK (dbAdapter tự trim & lowercase email)', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Email được chuẩn hóa và cấp JWT hợp lệ', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.success).to.eql(true);
+          pm.expect(jsonData.user.email).to.eql('khachhang@noir.vn');
+          pm.expect(jsonData.token).to.be.a('string').and.not.empty;
+          pm.expect(jsonData.token.split('.')).to.have.lengthOf(3);
+      });
+    language: text/javascript
+order: 9000

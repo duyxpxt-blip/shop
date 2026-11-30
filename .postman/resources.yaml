@@ -1,0 +1,16 @@
+# Use this workspace to collaborate
+workspace:
+  id: 1922d319-ad16-492a-809f-8c776f29b9d9
+
+localResources:
+  collections:
+    - ../NOIR ATELIER — API Automated Tests (Nội dung 3)
+    - ../NOIR ATELIER — Data-driven Login
+  environments:
+    - ../NOIR ATELIER Localhost.environment.yaml
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../NOIR ATELIER — API Automated Tests (Nội dung 3): b3e0c7a1-8d4e-4f5a-9a1b-noir-atelier-api-tests

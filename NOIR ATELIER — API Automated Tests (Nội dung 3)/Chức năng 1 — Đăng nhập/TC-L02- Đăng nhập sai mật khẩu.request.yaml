@@ -1,0 +1,31 @@
+$kind: http-request
+name: "TC-L02: Đăng nhập sai mật khẩu"
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{customer_email}}",
+      "password": "SaiMatKhau999"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400 Bad Request', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Header Content-Type là application/json', function () {
+          pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');
+      });
+      pm.test('Báo lỗi mật khẩu không chính xác và không cấp token', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.success).to.eql(false);
+          pm.expect(jsonData.token).to.be.undefined;
+          pm.expect(jsonData.user).to.be.undefined;
+          pm.expect(jsonData.message).to.be.a('string').and.include('Mật khẩu không chính xác');
+      });
+    language: text/javascript
+order: 2000

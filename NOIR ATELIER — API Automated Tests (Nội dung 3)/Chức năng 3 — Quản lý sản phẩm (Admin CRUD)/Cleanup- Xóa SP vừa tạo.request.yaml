@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC-A07: Xóa sản phẩm vừa tạo thành công với Token Admin (Cleanup)"
+url: "{{baseUrl}}/api/admin/products/{{new_product_id}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200 OK', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Xóa sản phẩm thành công (success: true)', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(true);
+      });
+    language: text/javascript
+order: 8000

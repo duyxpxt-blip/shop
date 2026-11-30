@@ -1,0 +1,29 @@
+$kind: http-request
+name: "TC-A05: Cập nhật sản phẩm thành công với Token Admin"
+url: "{{baseUrl}}/api/admin/products/{{new_product_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Sản phẩm Đã Cập Nhật",
+      "price": 520000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200 OK', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Sản phẩm đã được cập nhật tên, giá và giữ nguyên ID', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(true);
+          pm.expect(data.product.id).to.eql(pm.environment.get('new_product_id'));
+          pm.expect(data.product.name).to.eql('Sản phẩm Đã Cập Nhật');
+          pm.expect(data.product.price).to.eql(520000);
+      });
+    language: text/javascript
+order: 6000

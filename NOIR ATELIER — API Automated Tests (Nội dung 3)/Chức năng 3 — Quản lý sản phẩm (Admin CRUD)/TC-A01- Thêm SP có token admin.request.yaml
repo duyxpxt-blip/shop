@@ -1,0 +1,36 @@
+$kind: http-request
+name: "TC-A01: Thêm sản phẩm mới thành công với Token Admin"
+url: "{{baseUrl}}/api/admin/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Sản phẩm Postman Test",
+      "price": 450000,
+      "category": "ao-xuan-he",
+      "description": "Sản phẩm kiểm thử API bằng Postman"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201 Created', function () {
+          pm.response.to.have.status(201);
+      });
+      pm.test('Trả về sản phẩm mới đúng dữ liệu và giá trị mặc định', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(true);
+          pm.expect(data.product).to.be.an('object');
+          pm.expect(data.product.id).to.be.a('string').and.include('sp-adm-');
+          pm.expect(data.product.name).to.eql('Sản phẩm Postman Test');
+          pm.expect(data.product.price).to.eql(450000);
+          pm.expect(data.product.originalPrice).to.eql(450000);
+          pm.expect(data.product.colors).to.be.an('array').that.is.not.empty;
+          pm.expect(data.product.sizes).to.be.an('array').that.is.not.empty;
+          pm.environment.set('new_product_id', data.product.id);
+      });
+    language: text/javascript
+order: 2000

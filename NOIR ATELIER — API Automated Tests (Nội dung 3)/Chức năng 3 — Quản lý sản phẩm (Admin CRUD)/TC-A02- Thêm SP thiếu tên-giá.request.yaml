@@ -1,0 +1,26 @@
+$kind: http-request
+name: "TC-A02: Thêm sản phẩm thiếu tên (name)"
+url: "{{baseUrl}}/api/admin/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "price": 350000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400 Bad Request', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Báo lỗi thiếu tên hoặc giá sản phẩm', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(false);
+          pm.expect(data.message).to.include('Thiếu tên hoặc giá sản phẩm');
+      });
+    language: text/javascript
+order: 3000

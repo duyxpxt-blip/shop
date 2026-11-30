@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC-P04: Lấy chi tiết sản phẩm với ID không hợp lệ (Ký tự đặc biệt)"
+url: "{{baseUrl}}/api/products/sp-@!invalid$999"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 404 Not Found (So khớp chuỗi trực tiếp không khớp ID)', function () {
+          pm.response.to.have.status(404);
+      });
+      pm.test('Trả về success: false và thông báo không tìm thấy', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.success).to.eql(false);
+          pm.expect(jsonData.message).to.be.a('string').and.include('Không tìm thấy sản phẩm');
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,20 @@
+name: NOIR ATELIER Localhost
+values:
+  - key: baseUrl
+    value: 'http://localhost:5000'
+  - key: customer_email
+    value: 'khachhang@noir.vn'
+  - key: customer_password
+    value: '123456'
+  - key: admin_email
+    value: 'admin@noir.vn'
+  - key: admin_password
+    value: '123456'
+  - key: valid_product_id
+    value: 'sp-01'
+  - key: admin_token
+    value: ''
+  - key: customer_token
+    value: ''
+  - key: new_product_id
+    value: ''

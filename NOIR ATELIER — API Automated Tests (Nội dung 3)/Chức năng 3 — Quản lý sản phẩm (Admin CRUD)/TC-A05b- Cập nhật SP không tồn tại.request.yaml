@@ -1,0 +1,27 @@
+$kind: http-request
+name: "TC-A05b: Cập nhật sản phẩm không tồn tại (404)"
+url: "{{baseUrl}}/api/admin/products/sp-khong-ton-tai-update-999"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{admin_token}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "SP Không Tồn Tại",
+      "price": 300000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 404 Not Found', function () {
+          pm.response.to.have.status(404);
+      });
+      pm.test('Báo không tìm thấy sản phẩm', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(false);
+          pm.expect(data.message).to.include('Không tìm thấy sản phẩm');
+      });
+    language: text/javascript
+order: 6300

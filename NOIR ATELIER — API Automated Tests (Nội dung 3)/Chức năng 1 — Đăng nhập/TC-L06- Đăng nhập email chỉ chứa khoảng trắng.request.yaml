@@ -1,0 +1,27 @@
+$kind: http-request
+name: "TC-L06: Đăng nhập với email chỉ chứa khoảng trắng"
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "   ",
+      "password": "{{customer_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 404 Not Found (Chuỗi khoảng trắng vượt !email và trim() thành rỗng)', function () {
+          pm.response.to.have.status(404);
+      });
+      pm.test('Trả về success: false và không cấp token', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.success).to.eql(false);
+          pm.expect(jsonData.token).to.be.undefined;
+          pm.expect(jsonData.message).to.be.a('string').and.include('không tồn tại');
+      });
+    language: text/javascript
+order: 8000

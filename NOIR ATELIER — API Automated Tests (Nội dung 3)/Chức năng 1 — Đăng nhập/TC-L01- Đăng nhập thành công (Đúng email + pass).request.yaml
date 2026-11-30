@@ -1,0 +1,68 @@
+$kind: http-request
+name: "TC-L01: Đăng nhập thành công (Đúng email + pass + Kiểm tra JWT)"
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{customer_email}}",
+      "password": "{{customer_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200 OK', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Header Content-Type là application/json', function () {
+          pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');
+      });
+      pm.test('Response thành công, đủ cấu trúc user và không lộ password/otpHash', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData).to.be.an('object');
+          pm.expect(jsonData.success).to.eql(true);
+          pm.expect(jsonData.message).to.be.a('string').and.include('Đăng nhập thành công');
+          pm.expect(jsonData.user).to.be.an('object');
+          pm.expect(jsonData.user.id).to.be.a('string').and.not.empty;
+          pm.expect(jsonData.user.name).to.be.a('string').and.not.empty;
+          pm.expect(jsonData.user.email).to.eql(pm.environment.get('customer_email'));
+          pm.expect(jsonData.user.role).to.eql('customer');
+          pm.expect(jsonData.user.isVerified).to.eql(true);
+          pm.expect(jsonData.user).to.not.have.property('password');
+          pm.expect(jsonData.user).to.not.have.property('otpHash');
+      });
+      pm.test('Kiểm tra JWT Token trả về hợp lệ (3 phần, Header HS256, Payload đúng claims customer)', function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData.token).to.be.a('string').and.not.empty;
+          var parts = jsonData.token.split('.');
+          pm.expect(parts).to.have.lengthOf(3);
+      function parseJwtPart(part) {
+          var base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+          while (base64.length % 4) { base64 += '='; }
+          var jsonStr;
+          if (typeof atob === 'function') {
+              jsonStr = decodeURIComponent(escape(atob(base64)));
+          } else if (typeof Buffer !== 'undefined') {
+              jsonStr = Buffer.from(base64, 'base64').toString('utf8');
+          } else {
+              jsonStr = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(base64));
+          }
+          return JSON.parse(jsonStr);
+      }
+          var header = parseJwtPart(parts[0]);
+          var payload = parseJwtPart(parts[1]);
+          pm.expect(header.alg).to.eql('HS256');
+          pm.expect(header.typ).to.eql('JWT');
+          pm.expect(payload.id).to.eql(jsonData.user.id);
+          pm.expect(payload.email).to.eql(jsonData.user.email);
+          pm.expect(payload.role).to.eql('customer');
+          pm.expect(payload.aud).to.eql('customer');
+          pm.expect(payload.iat).to.be.a('number');
+          pm.expect(payload.exp).to.be.a('number').and.above(payload.iat);
+          pm.environment.set('customer_token', jsonData.token);
+      });
+    language: text/javascript
+order: 1000

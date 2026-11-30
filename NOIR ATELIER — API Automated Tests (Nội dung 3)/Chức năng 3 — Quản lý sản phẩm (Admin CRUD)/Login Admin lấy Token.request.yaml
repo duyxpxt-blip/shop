@@ -1,0 +1,52 @@
+$kind: http-request
+name: "TC-A00: Login Admin lấy Token (Kiểm tra Admin JWT)"
+url: "{{baseUrl}}/api/admin/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{admin_email}}",
+      "password": "{{admin_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200 OK Admin Login', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Header Content-Type là application/json', function () {
+          pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');
+      });
+      pm.test('Trả về Admin JWT Token hợp lệ (aud=admin, role=admin, exp=8h)', function () {
+          var data = pm.response.json();
+          pm.expect(data.success).to.eql(true);
+          pm.expect(data.user.role).to.eql('admin');
+          pm.expect(data.user).to.not.have.property('password');
+          pm.expect(data.user).to.not.have.property('otpHash');
+          pm.expect(data.token).to.be.a('string').and.not.empty;
+          var parts = data.token.split('.');
+          pm.expect(parts).to.have.lengthOf(3);
+      function parseJwtPart(part) {
+          var base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+          while (base64.length % 4) { base64 += '='; }
+          var jsonStr;
+          if (typeof atob === 'function') {
+              jsonStr = decodeURIComponent(escape(atob(base64)));
+          } else if (typeof Buffer !== 'undefined') {
+              jsonStr = Buffer.from(base64, 'base64').toString('utf8');
+          } else {
+              jsonStr = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(base64));
+          }
+          return JSON.parse(jsonStr);
+      }
+          var payload = parseJwtPart(parts[1]);
+          pm.expect(payload.role).to.eql('admin');
+          pm.expect(payload.aud).to.eql('admin');
+          pm.expect(payload.exp - payload.iat).to.eql(28800);
+          pm.environment.set('admin_token', data.token);
+      });
+    language: text/javascript
+order: 1000
